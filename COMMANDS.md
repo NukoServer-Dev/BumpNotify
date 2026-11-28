@@ -2,7 +2,7 @@
 コマンド説明です。
 
 ## b!help
-ヘルプを表示します。
+ヘルプを表示します。<br>
 <img src="images/help.png">
 
 ## b!ping
