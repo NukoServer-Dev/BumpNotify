@@ -121,7 +121,8 @@ async def send_bump_notification(notify):
             print(f"通知先チャンネルを取得できませんでした ({channel_id}): {error}")
             return False
 
-    role_id = CONFIG.get("mention_role_id")
+    roles = CONFIG.get("mention_roles", {})
+    role_id = roles.get(str(channel.guild.id), "")
     content = f"<@&{role_id}>" if role_id else None
 
     try:
