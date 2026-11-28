@@ -22,7 +22,7 @@ intents.guilds = True
 intents.guild_messages = True
 intents.message_content = True
 
-bot = commands.Bot(command_prefix="!", help_command=None, intents=intents)
+bot = commands.Bot(command_prefix="b!", help_command=None, intents=intents)
 
 BOTS_ID = {
     "disboard": 302050872383242240,
@@ -185,9 +185,41 @@ async def setup_hook():
 async def on_ready():
     print(f"ログインしました: {bot.user} (ID: {bot.user.id})")
 
+    activity = CONFIG.get('activity')
+    if activity:
+        await bot.change_presence(activity=discord.CustomActivity(name=activity))
+
+@bot.command(name="help")
+@commands.guild_only()
+@commands.cooldown(1, 5, commands.BucketType.guild)
+async def help(ctx: commands.Context):
+    await ctx.author.send(
+        embed=discord.Embed(
+            title=f"{bot.user.display_name}の使い方",
+            description=f"""> Bot関連
+`b!help` このメッセージを表示します。
+`b!ping` Botが動いてるかを確認します。
+
+> 通知対応Bot
+`Disboard`
+
+> 現在のステータス
+通知予定数: {len(NOTIFY_LIST)}個
+""", color=discord.Color.blue()
+        )
+    )
+    await ctx.message.add_reaction("🚀")
+
+@bot.command(name="ping")
+async def ping(ctx: commands.Context):
+    await ctx.send("Pong!")
 
 @bot.event
 async def on_message(message: discord.Message):
+    if not message.author.bot:
+        await bot.process_commands(message)
+        return
+
     if message.author.id != BOTS_ID["disboard"]:
         return
 
