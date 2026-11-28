@@ -27,3 +27,6 @@ config.jsonに、以下のように書き込んでください。
     "activity": "b!help"
 }
 ```
+
+## その他説明書
+<a href="COMMANDS.md">コマンド一覧</a>
