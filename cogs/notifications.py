@@ -80,7 +80,8 @@ class NotificationCog(commands.Cog, name="Notifications"):
             await channel.send(
                 content=content,
                 embed=discord.Embed(
-                    description="DisboardのBumpが可能です！\n\n</bump:947088344167366698>",
+                    title="DisboardのBumpが可能です！",
+                    description="</bump:947088344167366698>",
                     color=discord.Color.green(),
                 ),
             )
