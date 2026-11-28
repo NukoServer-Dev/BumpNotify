@@ -193,7 +193,7 @@ async def on_ready():
 @commands.guild_only()
 @commands.cooldown(1, 5, commands.BucketType.guild)
 async def help(ctx: commands.Context):
-    await ctx.author.send(
+    await ctx.send(
         embed=discord.Embed(
             title=f"{bot.user.display_name}の使い方",
             description=f"""> Bot関連
