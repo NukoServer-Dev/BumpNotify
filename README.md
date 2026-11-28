@@ -28,5 +28,11 @@ config.jsonに、以下のように書き込んでください。
 }
 ```
 
+## 開発者向けの構成
+- `bot.py`: 起動とCogの読み込み
+- `cogs/general.py`: `help` / `ping` / `on_ready`
+- `cogs/notifications.py`: Bump検出 / 通知ループ / `schedule`
+- `cogs/store.py`: 設定・通知データの管理
+
 ## その他説明書
 <a href="COMMANDS.md">コマンド一覧</a>

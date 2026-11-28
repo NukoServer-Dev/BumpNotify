@@ -1,0 +1,53 @@
+import discord
+from discord.ext import commands
+
+from .store import get_guild_schedules
+
+
+class GeneralCog(commands.Cog, name="General"):
+    """一般コマンドとBotステータスを担当するCog。"""
+
+    def __init__(self, bot: commands.Bot) -> None:
+        self.bot = bot
+
+    @commands.Cog.listener()
+    async def on_ready(self) -> None:
+        print(f"ログインしました: {self.bot.user} (ID: {self.bot.user.id})")
+
+        activity = self.bot.store.config.get("activity")
+        if activity:
+            await self.bot.change_presence(activity=discord.CustomActivity(name=activity))
+
+    @commands.command(name="help")
+    @commands.guild_only()
+    @commands.cooldown(1, 5, commands.BucketType.guild)
+    async def help(self, ctx: commands.Context) -> None:
+        schedules = await get_guild_schedules(self.bot, self.bot.store, ctx.guild.id)
+
+        await ctx.send(
+            embed=discord.Embed(
+                title=f"{self.bot.user.display_name}の使い方",
+                description=f"""> Bot関連
+`b!help` このメッセージを表示します。
+`b!ping` Botが動いてるかを確認します。
+`b!schedule` このサーバーの通知予定時刻を表示します。
+
+> 通知対応Bot
+`Disboard`
+
+> 現在のステータス
+このサーバーの通知予定数: {len(schedules)}個
+""",
+                color=discord.Color.blue(),
+            )
+        )
+        await ctx.message.add_reaction("🚀")
+
+    @commands.command(name="ping")
+    async def ping(self, ctx: commands.Context) -> None:
+        await ctx.send("Pong!")
+
+        await ctx.message.add_reaction("🚀")
+
+async def setup(bot: commands.Bot) -> None:
+    await bot.add_cog(GeneralCog(bot))
