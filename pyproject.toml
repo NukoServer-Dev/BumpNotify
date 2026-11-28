@@ -1,0 +1,12 @@
+[project]
+name = "bumpnotify"
+version = "0.1.0"
+description = "Add your description here"
+readme = "README.md"
+requires-python = ">=3.14"
+dependencies = [
+    "aiofiles>=25.1.0",
+    "discord-py>=2.7.1",
+    "python-dotenv>=1.2.4",
+    "tzdata>=2026.6",
+]
