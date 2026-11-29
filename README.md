@@ -27,16 +27,18 @@ DISCORD_TOKEN=DiscordDeveloperPortalで作ったBotのTokenを入力する
 | メンションロール | `role_settings` テーブル（`guild_id`, `role_id`） |
 | ステータスなど | `settings` テーブル（`key`, `value`） |
 
-手動で変更する場合はBotを停止し、SQLiteクライアントで編集してください。
+メンションロールは `b!role <ロール>` で設定できます（「ロールの管理」権限が必要です）。
+`b!role` で現在の設定を確認し、`b!role clear` で解除できます。
+
+`activity` などその他の設定はBotを停止し、SQLiteクライアントで編集してください。
 ```
-UPDATE role_settings SET role_id = 'ロールid' WHERE guild_id = 'サーバーid';
 UPDATE settings SET value = 'b!help' WHERE key = 'activity';
 ```
 
 ## 開発者向けの構成
 - `bot.py`: 起動とCogの読み込み
 - `cogs/general.py`: `help` / `ping` / `on_ready`
-- `cogs/notifications.py`: Bump検出 / 通知ループ / `schedule`
+- `cogs/notifications.py`: Bump検出 / 通知ループ / `schedule` / `role`
 - `cogs/store.py`: 設定・通知データの管理（非同期SQLite / 既存JSONの移行）
 
 ## その他説明書

@@ -31,6 +31,8 @@ class GeneralCog(commands.Cog, name="General"):
 `b!help` このメッセージを表示します。
 `b!ping` Botが動いてるかを確認します。
 `b!schedule` このサーバーの通知予定時刻を表示します。
+`b!role <ロール>` 通知でメンションするロールを設定します（ロールの管理権限が必要）。
+`b!role clear` 通知ロールの設定を解除します。
 
 > 通知対応Bot
 `Disboard`

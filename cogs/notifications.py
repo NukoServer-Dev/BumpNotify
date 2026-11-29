@@ -150,6 +150,63 @@ class NotificationCog(commands.Cog, name="Notifications"):
             )
         )
 
+    @commands.command(name="role", aliases=["setrole", "notifyrole"])
+    @commands.guild_only()
+    @commands.has_permissions(manage_roles=True)
+    @commands.cooldown(1, 5, commands.BucketType.guild)
+    async def role(self, ctx: commands.Context, *, value: str | None = None) -> None:
+        """このサーバーのBump通知でメンションするロールを設定する。"""
+        guild_id = ctx.guild.id
+
+        if value is None or not value.strip():
+            current = await self.store.get_mention_role(guild_id)
+            description = (
+                f"現在の通知ロール: <@&{current}>"
+                if current
+                else "通知ロールは未設定です。"
+            )
+            await ctx.send(
+                embed=discord.Embed(
+                    title="通知ロールの設定",
+                    description=description,
+                    color=discord.Color.blue(),
+                )
+            )
+            return
+
+        argument = value.strip()
+        if argument.lower() in {"clear", "remove", "off", "unset", "解除", "なし"}:
+            await self.store.set_mention_role(guild_id, None)
+            await ctx.send(
+                embed=discord.Embed(
+                    title="通知ロールの設定",
+                    description="通知ロールを解除しました。",
+                    color=discord.Color.green(),
+                )
+            )
+            return
+
+        try:
+            role = await commands.RoleConverter().convert(ctx, argument)
+        except commands.BadArgument as error:
+            await ctx.send(
+                embed=discord.Embed(
+                    title="通知ロールの設定",
+                    description=f"ロールを特定できませんでした: {error}",
+                    color=discord.Color.orange(),
+                )
+            )
+            return
+
+        await self.store.set_mention_role(guild_id, role.id)
+        await ctx.send(
+            embed=discord.Embed(
+                title="通知ロールの設定",
+                description=f"{role.mention} を通知ロールに設定しました。",
+                color=discord.Color.green(),
+            )
+        )
+
 
 async def setup(bot: commands.Bot) -> None:
     await bot.add_cog(NotificationCog(bot))
