@@ -18,21 +18,26 @@ DISCORD_TOKEN=DiscordDeveloperPortalで作ったBotのTokenを入力する
 ```
 
 ## 設定の書き方
-config.jsonに、以下のように書き込んでください。
+初回起動時に、既存の `notify_list.json` と `config.json` を `db.sqlite3` へ一度だけ移行します。
+移行後は非同期SQLite（`db.sqlite3`）が保存先になり、JSONファイルはバックアップとして残ります。
+
+| データ | 保存先 |
+| --- | --- |
+| 通知予定 | `notifications` テーブル |
+| メンションロール | `role_settings` テーブル（`guild_id`, `role_id`） |
+| ステータスなど | `settings` テーブル（`key`, `value`） |
+
+手動で変更する場合はBotを停止し、SQLiteクライアントで編集してください。
 ```
-{
-    "mention_roles": {
-        "ロールのあるサーバーid": "ロールid"
-    },
-    "activity": "b!help"
-}
+UPDATE role_settings SET role_id = 'ロールid' WHERE guild_id = 'サーバーid';
+UPDATE settings SET value = 'b!help' WHERE key = 'activity';
 ```
 
 ## 開発者向けの構成
 - `bot.py`: 起動とCogの読み込み
 - `cogs/general.py`: `help` / `ping` / `on_ready`
 - `cogs/notifications.py`: Bump検出 / 通知ループ / `schedule`
-- `cogs/store.py`: 設定・通知データの管理
+- `cogs/store.py`: 設定・通知データの管理（非同期SQLite / 既存JSONの移行）
 
 ## その他説明書
 <a href="COMMANDS.md">コマンド一覧</a>

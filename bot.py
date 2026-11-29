@@ -22,8 +22,13 @@ class BumpNotifyBot(commands.Bot):
         self.store = NotificationStore()
 
     async def setup_hook(self) -> None:
+        await self.store.connect()
         for extension in EXTENSIONS:
             await self.load_extension(extension)
+
+    async def close(self) -> None:
+        await super().close()
+        await self.store.close()
 
 
 bot = BumpNotifyBot()

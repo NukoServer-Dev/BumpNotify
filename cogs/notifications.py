@@ -6,11 +6,9 @@ from discord.ext import commands, tasks
 
 from .store import (
     BOTS_ID,
-    BUMP_INTERVAL,
     JST,
     NotificationStore,
     get_guild_schedules,
-    parse_datetime,
 )
 
 
@@ -22,7 +20,6 @@ class NotificationCog(commands.Cog, name="Notifications"):
         self.store: NotificationStore = bot.store
 
     async def cog_load(self) -> None:
-        await self.store.load()
         self.notify_loop.start()
 
     async def cog_unload(self) -> None:
@@ -30,32 +27,18 @@ class NotificationCog(commands.Cog, name="Notifications"):
 
     @tasks.loop(seconds=30)
     async def notify_loop(self) -> None:
-        now = datetime.datetime.now(JST)
-
         async with self.store.lock:
-            due_notifications = []
-            for notify in self.store.notifications:
-                try:
-                    notify_date = parse_datetime(notify["notify_date"])
-                except (KeyError, TypeError, ValueError):
-                    continue
+            due_notifications = await self.store.get_due_notifications(
+                datetime.datetime.now(JST)
+            )
 
-                if (
-                    notify.get("bot_id") == str(BOTS_ID["disboard"])
-                    and now - notify_date >= BUMP_INTERVAL
-                ):
-                    due_notifications.append(notify)
-
-            sent_notifications = []
+            sent_message_ids = []
             for notify in due_notifications:
                 if await self.send_bump_notification(notify):
-                    sent_notifications.append(notify)
+                    sent_message_ids.append(str(notify["message_id"]))
 
-            for notify in sent_notifications:
-                self.store.notifications.remove(notify)
-
-            if sent_notifications:
-                await self.store.save()
+            if sent_message_ids:
+                await self.store.delete_notifications(sent_message_ids)
 
     @notify_loop.before_loop
     async def before_notify_loop(self) -> None:
@@ -71,9 +54,12 @@ class NotificationCog(commands.Cog, name="Notifications"):
                 print(f"通知先チャンネルを取得できませんでした ({channel_id}): {error}")
                 return False
 
-        roles = self.store.config.get("mention_roles", {})
         guild = getattr(channel, "guild", None)
-        role_id = roles.get(str(guild.id), "") if guild is not None else ""
+        role_id = (
+            await self.store.get_mention_role(guild.id)
+            if guild is not None
+            else None
+        )
         content = f"<@&{role_id}>" if role_id else None
 
         try:
@@ -103,10 +89,7 @@ class NotificationCog(commands.Cog, name="Notifications"):
 
         async with self.store.lock:
             message_id = str(message.id)
-            if any(
-                item.get("message_id") == message_id
-                for item in self.store.notifications
-            ):
+            if await self.store.has_notification(message_id):
                 return
 
             await message.channel.send(
@@ -116,17 +99,13 @@ class NotificationCog(commands.Cog, name="Notifications"):
                 )
             )
 
-            notify: dict[str, Any] = {
-                "notify_date": datetime.datetime.now(JST).isoformat(),
-                "bot_id": str(BOTS_ID["disboard"]),
-                "channel_id": str(message.channel.id),
-                "message_id": message_id,
-            }
-            if message.guild is not None:
-                notify["guild_id"] = str(message.guild.id)
-
-            self.store.notifications.append(notify)
-            await self.store.save()
+            await self.store.add_notification(
+                notify_date=datetime.datetime.now(JST),
+                bot_id=BOTS_ID["disboard"],
+                channel_id=message.channel.id,
+                message_id=message_id,
+                guild_id=message.guild.id if message.guild is not None else None,
+            )
 
     @commands.command(name="schedule", aliases=["notify"])
     @commands.guild_only()

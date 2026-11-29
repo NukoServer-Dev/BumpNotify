@@ -14,7 +14,7 @@ class GeneralCog(commands.Cog, name="General"):
     async def on_ready(self) -> None:
         print(f"ログインしました: {self.bot.user} (ID: {self.bot.user.id})")
 
-        activity = self.bot.store.config.get("activity")
+        activity = await self.bot.store.get_setting("activity")
         if activity:
             await self.bot.change_presence(activity=discord.CustomActivity(name=activity))
 
