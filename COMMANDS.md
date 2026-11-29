@@ -21,3 +21,12 @@ Bump通知でメンションするロールを設定します。<br>
 - `b!role clear`: 設定を解除
 
 エイリアス: `b!setrole`, `b!notifyrole`
+
+## b!activity
+Botのアクティビティ（ステータス表示）を設定します。**Botオーナー専用**です。
+
+- `b!activity <テキスト>`: アクティビティを設定
+- `b!activity`: 現在の設定を表示
+- `b!activity clear`: 設定を解除
+
+エイリアス: `b!setactivity`

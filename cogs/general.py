@@ -31,8 +31,13 @@ class GeneralCog(commands.Cog, name="General"):
 `b!help` このメッセージを表示します。
 `b!ping` Botが動いてるかを確認します。
 `b!schedule` このサーバーの通知予定時刻を表示します。
-`b!role <ロール>` 通知でメンションするロールを設定します（ロールの管理権限が必要）。
+
+> 設定コマンド
+`b!role <ロール>` 通知でメンションするロールを設定します。
 `b!role clear` 通知ロールの設定を解除します。
+
+> Botオーナー専用
+`b!activity <テキスト>` Botのアクティビティを設定します。
 
 > 通知対応Bot
 `Disboard`
@@ -50,6 +55,62 @@ class GeneralCog(commands.Cog, name="General"):
         await ctx.send("Pong!")
 
         await ctx.message.add_reaction("🚀")
+
+    @commands.command(name="activity", aliases=["setactivity"])
+    @commands.is_owner()
+    async def activity(
+        self, ctx: commands.Context, *, value: str | None = None
+    ) -> None:
+        """Botのアクティビティを設定する（オーナー専用）。"""
+        if value is None or not value.strip():
+            current = await self.bot.store.get_setting("activity")
+            description = (
+                f"現在のアクティビティ: `{current}`"
+                if current
+                else "アクティビティは未設定です。"
+            )
+            await ctx.send(
+                embed=discord.Embed(
+                    title="アクティビティの設定",
+                    description=description,
+                    color=discord.Color.blue(),
+                )
+            )
+            return
+
+        argument = value.strip()
+        if argument.lower() in {"clear", "remove", "off", "unset", "解除", "なし"}:
+            await self.bot.store.set_setting("activity", None)
+            await self.bot.change_presence(activity=None)
+            await ctx.send(
+                embed=discord.Embed(
+                    title="アクティビティの設定",
+                    description="アクティビティを解除しました。",
+                    color=discord.Color.green(),
+                )
+            )
+            return
+
+        if len(argument) > 128:
+            await ctx.send(
+                embed=discord.Embed(
+                    title="アクティビティの設定",
+                    description="アクティビティは128文字以内で指定してください。",
+                    color=discord.Color.orange(),
+                )
+            )
+            return
+
+        await self.bot.store.set_setting("activity", argument)
+        await self.bot.change_presence(activity=discord.CustomActivity(name=argument))
+        await ctx.send(
+            embed=discord.Embed(
+                title="アクティビティの設定",
+                description=f"アクティビティを `{argument}` に設定しました。",
+                color=discord.Color.green(),
+            )
+        )
+
 
 async def setup(bot: commands.Bot) -> None:
     await bot.add_cog(GeneralCog(bot))

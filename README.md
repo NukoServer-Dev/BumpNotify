@@ -17,23 +17,12 @@ uv syncでインストールできます。
 DISCORD_TOKEN=DiscordDeveloperPortalで作ったBotのTokenを入力する
 ```
 
-## 設定の書き方
-初回起動時に、既存の `notify_list.json` と `config.json` を `db.sqlite3` へ一度だけ移行します。
-移行後は非同期SQLite（`db.sqlite3`）が保存先になり、JSONファイルはバックアップとして残ります。
-
-| データ | 保存先 |
-| --- | --- |
-| 通知予定 | `notifications` テーブル |
-| メンションロール | `role_settings` テーブル（`guild_id`, `role_id`） |
-| ステータスなど | `settings` テーブル（`key`, `value`） |
-
+## 設定方法
 メンションロールは `b!role <ロール>` で設定できます（「ロールの管理」権限が必要です）。
 `b!role` で現在の設定を確認し、`b!role clear` で解除できます。
 
-`activity` などその他の設定はBotを停止し、SQLiteクライアントで編集してください。
-```
-UPDATE settings SET value = 'b!help' WHERE key = 'activity';
-```
+Botのアクティビティ は `b!activity <テキスト>` で設定できます（Botオーナー専用）。
+`b!activity` で現在の設定を確認し、`b!activity clear` で解除できます。
 
 ## 開発者向けの構成
 - `bot.py`: 起動とCogの読み込み
