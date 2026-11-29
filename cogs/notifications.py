@@ -155,6 +155,8 @@ class NotificationCog(commands.Cog, name="Notifications"):
     @commands.has_permissions(manage_roles=True)
     @commands.cooldown(1, 5, commands.BucketType.guild)
     async def role(self, ctx: commands.Context, *, value: str | None = None) -> None:
+        await ctx.message.add_reaction("🚀")
+
         """このサーバーのBump通知でメンションするロールを設定する。"""
         guild_id = ctx.guild.id
 

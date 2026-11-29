@@ -61,6 +61,8 @@ class GeneralCog(commands.Cog, name="General"):
     async def activity(
         self, ctx: commands.Context, *, value: str | None = None
     ) -> None:
+        await ctx.message.add_reaction("🚀")
+        
         """Botのアクティビティを設定する（オーナー専用）。"""
         if value is None or not value.strip():
             current = await self.bot.store.get_setting("activity")
